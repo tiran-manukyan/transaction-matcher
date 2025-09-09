@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    image: transaction-matcher-backend:latest
+    container_name: transaction-matcher-backend
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: transaction-matcher-frontend:latest
+    container_name: transaction-matcher-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_API_PROXY_TARGET: "http://backend:8080"
+    depends_on:
+      - backend

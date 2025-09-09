@@ -1,0 +1,7 @@
+# Gradle
+.gradle
+build
+out
+
+.git
+.gitignore
