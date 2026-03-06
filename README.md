@@ -17,8 +17,7 @@ the other file using a tiered matching strategy:
 - **Invalid** — rows that failed CSV validation and were excluded from matching entirely
 
 The key fields used for index-based lookup are `TransactionID`, `TransactionDate`, `TransactionType`, and
-`WalletReference`. Amount is always compared separately using a tolerance post-filter (`±0.01` for perfect,
-unconstrained for close) rather than as an equality key.
+`WalletReference`. Amount is always compared separately using a tolerance post-filter rather than as an equality key.
 
 ---
 
@@ -39,6 +38,37 @@ Both files must be UTF-8 encoded CSVs with the following headers (order-independ
 
 Rows that fail validation are excluded from matching and returned separately in the response as `file1Invalid` /
 `file2Invalid`.
+
+---
+
+## Frontend
+
+Built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS 4**.
+
+### Features
+
+- **File picker** — select two CSV files and click Compare
+- **Dashboard** — side-by-side summary cards for each file showing total, matched, perfect, close match, unmatched, and
+  invalid counts
+- **Interactive stats** — click any close/unmatched/invalid count to drill into the corresponding table; the active stat
+  is highlighted with a ring
+- **Close matches table** — side-by-side view of each matched pair with matched fields highlighted in green
+- **Unmatched table** — full record view with live search/filter
+- **Invalid records table** — shows raw CSV values with error cells tinted red; hover a cell to see the validation error
+  message
+
+### Running locally
+
+Requires Node 20+.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The app will be available at `http://localhost:3000` and proxies `/api` requests to `http://localhost:8080` by default.
+Override the backend target by setting `VITE_API_PROXY_TARGET` in a `.env` file.
 
 ---
 
@@ -154,6 +184,15 @@ The API will be available at `http://localhost:8080/api`.
 │   ├── Dockerfile
 │   └── build.gradle
 ├── frontend/
+│   ├── src/
+│   │   ├── components/         # Dashboard, CloseMatches, UnmatchedTable, InvalidTable
+│   │   │   └── common/         # Card, Stat, StatLink, FileButton, Table, Header
+│   │   ├── hooks/              # useReconcile
+│   │   ├── requests/           # reconcile.ts (fetch wrapper)
+│   │   ├── types/              # shared TypeScript types
+│   │   └── utils/              # format helpers
+│   ├── Dockerfile
+│   └── package.json
 └── docker-compose.yaml
 ```
 
@@ -161,11 +200,16 @@ The API will be available at `http://localhost:8080/api`.
 
 ## Tech stack
 
-| Layer       | Technology                  |
-|-------------|-----------------------------|
-| Language    | Java 21                     |
-| Framework   | Spring Boot                 |
-| CSV parsing | Apache Commons CSV          |
-| Build       | Gradle                      |
-| Runtime     | Eclipse Temurin 21 (Alpine) |
-| Container   | Docker                      |
+| Layer               | Technology                |
+|---------------------|---------------------------|
+| Language (backend)  | Java 21                   |
+| Framework           | Spring Boot               |
+| CSV parsing         | Apache Commons CSV        |
+| Build (backend)     | Gradle                    |
+| Language (frontend) | TypeScript                |
+| UI framework        | React 19                  |
+| Styling             | Tailwind CSS 4            |
+| Bundler             | Vite 7                    |
+| Runtime (backend)   | Eclipse Temurin 21 Alpine |
+| Runtime (frontend)  | nginx Alpine              |
+| Container           | Docker                    |
